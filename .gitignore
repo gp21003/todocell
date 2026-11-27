@@ -1,0 +1,10 @@
+node_modules
+/dist
+.env
+.env.local
+.data/
+/bin/cloudflared
+/log.txt
+*.log
+TiendaCellPhone-spa-netlify/
+TiendaCellPhone-spa-netlify.zip

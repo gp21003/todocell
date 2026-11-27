@@ -1,0 +1,12 @@
+# Respaldo reproducible únicamente: en este entorno se usa pouchdb-server local.
+services:
+  couchdb:
+    image: couchdb:3.3
+    ports:
+      - '5984:5984'
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER:-tiendacell_admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-cambia-esta-clave-segura}
+    volumes:
+      - ./.data/couchdb:/opt/couchdb/data
+      - ./.data/couchdb-local.ini:/opt/couchdb/etc/local.d/local.ini

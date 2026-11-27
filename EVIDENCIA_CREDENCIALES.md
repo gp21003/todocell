@@ -1,0 +1,249 @@
+# EVIDENCIA CREDENCIALES, ENTORNO Y VERIFICACIÓN
+
+Proyecto: **TiendaCellPhone** (Vue 3 + Quasar + Vite + Pinia + Axios + PouchDB-server 4.2.0).
+Directorio: `/home/bry/Documentos/todocell/TiendaCellPhone/`.
+Fecha de verificación: 27 de noviembre de 2026.
+
+No se modificó ningún archivo ajeno: el directorio `todocell/` estaba vacío al inicio.
+No se instalaron servicios del sistema (sin Docker, CouchDB nativo, Caddy, Nginx,
+certbot ni túnel con cuenta). Todo queda dentro de la carpeta del proyecto, salvo
+el Node portable solicitado en `~/.local`.
+
+---
+
+## 1. Entorno real (auditoría)
+
+Comandos ejecutados: `uname -a`, `cat /etc/os-release`, `hostname`, `node -v`,
+`npm -v`, `command -v …`, `hostname -I`, `curl https://api.ipify.org`.
+
+| Dato | Valor |
+| --- | --- |
+| Kernel | `Linux Edu-dev 7.0.0-34-generic #34~24.04.1-Ubuntu SMP x86_64` |
+| Sistema | Ubuntu 24.04.5 LTS (noble) |
+| Hostname | `Edu-dev` |
+| Arquitectura | `x86_64` |
+| Node inicial | No instalado → Node portable **v22.23.5** en `/home/bry/.local` (se enlazó `node`, `npm`, `npx`, `corepack`) |
+| npm | 10.9.9 |
+| IP local | `192.168.1.5`, `172.17.0.1` |
+| IP pública saliente | `179.5.180.1` |
+
+`command -v`:
+
+| Comando | Resultado |
+| --- | --- |
+| curl | `/usr/bin/curl` |
+| git | `/usr/bin/git` |
+| zip | `/usr/bin/zip` |
+| dig | `/usr/bin/dig` |
+| python3 | `/usr/bin/python3` |
+| docker | `/snap/bin/docker` (presente, **no usado**) |
+| couchdb | no disponible |
+| certbot | no disponible |
+| caddy | no disponible |
+| cloudflared | `/usr/local/bin/cloudflared` (se usó el binario local descargado) |
+| nginx | no disponible |
+| apache2 | no disponible |
+
+---
+
+## 2. Instalación y versiones
+
+```bash
+npm install
+npm install --save-dev playwright
+npx quasar prepare
+npm run lint
+npm run build
+```
+
+Versiones instaladas (de `package-lock.json`):
+
+| Paquete | Versión |
+| --- | --- |
+| quasar | 2.36.0 |
+| @quasar/app-vite | 2.6.2 |
+| vite | 6.4.6 |
+| vue | 3.5.46 |
+| vue-router | 4.6.5 |
+| pinia | 2.3.1 |
+| axios | 1.21.1 |
+| sass-embedded | 1.108.2 |
+| pouchdb-server | 4.2.0 |
+| playwright (solo verificación) | 1.65.1 |
+
+`npx quasar prepare` terminó sin errores (`App • The app is now prepared…`).
+`npm run lint`: 0 errores, 0 advertencias.
+`npm run build`: `Build succeeded`, salida `dist/spa`.
+
+Archivos añadidos respecto del listado base, necesarios para que Quasar funcione:
+`index.html` (plantilla con `<!-- quasar:entry-point -->`), `src/router/index.js`
+(instalación del router), `eslint.config.mjs` (config de lint) y `playwright`
+como devDependency para la prueba visual.
+
+---
+
+## 3. Credenciales generadas para este proyecto
+
+| Variable | Valor |
+| --- | --- |
+| `VITE_COUCHDB_USER` | `tiendacell_rosado_admin` |
+| `VITE_COUCHDB_PASS` | `71JCCEE0SBD!Nqia2AVxM5dxhie*` (28 caracteres, mayúsculas, minúsculas, dígitos y símbolos) |
+
+Están en `.env` (ignorado por Git mediante `.gitignore`) y en
+`EVIDENCIA_CREDENCIALES.md` para que no se pierdan. `.env.example` contiene
+solo valores ficticios. La contraseña se escribió entre comillas dobles para
+evitar que un `#` sea truncado por `dotenv`.
+
+**Importante:** PouchDB-server corre en *admin party*: cualquier petición con
+Basic Auth devuelve 401 y sin auth funciona (escritura abierta). Las credenciales
+se documentan para futura migración a CouchDB con admin real, pero **no protegen**
+este backend temporal. El bundle de Netlify lleva el usuario/contraseña horneados
+(`VITE_*` se compilan en el cliente): rotar antes de producción.
+
+---
+
+## 4. Backend local, CORS y seed
+
+```bash
+./scripts/start-couchdb.sh
+node scripts/init-couchdb.mjs
+```
+
+- Proceso: `node_modules/.bin/pouchdb-server` con `--dir .data/pouchdb
+  --config .data/pouchdb-config.json --port 5984 --host 127.0.0.1`.
+- El script hace `cd .data` antes de lanzar, para que `log.txt` no contamine la raíz.
+- PID: `.data/pouchdb.pid`; logs: `.data/logs/pouchdb.log`.
+- Bases creadas/toleradas: `_users`, `_replicator`, `_global_changes`, `fpi-imagenes`.
+- CORS aplicado vía API `/_config/...`:
+  `httpd.enable_cors=true`, `chttpd.enable_cors=true`, `cors.origins=*`,
+  `cors.credentials=true`, `cors.methods=GET, PUT, POST, HEAD, DELETE`,
+  `cors.headers=accept, authorization, content-type, origin, referer`.
+  El script conserva un fallback que escribe `.data/pouchdb-config.json` y reinicia
+  el proceso si la API no está disponible.
+- Preflight local: `OPTIONS` con `Origin: https://ejemplo-externo.com` → **204**,
+  `access-control-allow-origin: https://ejemplo-externo.com`.
+
+Seed: 3 documentos `type: 'celular'`, insertados con `_bulk_docs`, con fotos de
+internet verificadas (`curl -o /dev/null -w '%{http_code}'` → 200 para las 5
+candidatas; se usaron las tres primeras, distintas al proyecto de ejemplo):
+
+| Anuncio | URL de foto |
+| --- | --- |
+| iPhone 15 Pro 256GB | `https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=1000&q=80` |
+| Samsung Galaxy S24 Ultra | `https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000&q=80` |
+| Xiaomi Redmi Note 13 Pro | `https://images.unsplash.com/photo-1580910051074-3eb694886505?w=1000&q=80` |
+
+Tema: **rosado** `#d81b60` (`$primary`), `$secondary: #a31549`, `$accent: #f48fb1`.
+Contraste blanco sobre primary = 4.95:1 (WCAG AA).
+
+---
+
+## 5. Túnel HTTPS público y despliegue
+
+```bash
+./scripts/deploy-temporal.sh
+```
+
+- Binario descargado a `bin/cloudflared` desde
+  `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64`
+  (arquitectura detectada: `amd64`), con `chmod +x`.
+- Proceso: `bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:5984`,
+  log en `.data/logs/cloudflared.log`, PID en `.data/cloudflared.pid`.
+- La URL se guarda en `.data/url-publica.txt` y se reutiliza si el PID sigue vivo
+  y responde; si no, se lanza otro túnel. El script reintenta hasta 5 veces con
+  espera creciente y contempla respuestas 429 de Cloudflare.
+- Verificación con `dig +short @1.1.1.1 <host>` y `curl --resolve`
+  (solo para comprobar; el navegador resuelve por DNS normal).
+
+**URL pública vigente al cierre de esta evidencia:**
+
+```text
+https://stunning-zus-significantly-jump.trycloudflare.com
+```
+
+Es un quick tunnel sin cuenta: **la URL cambia cada vez que se reinicia el túnel**.
+Si cambia, hay que recompilar con `VITE_COUCHDB_URL=<nueva-url> npm run build`.
+
+Artefactos generados:
+
+```text
+/home/bry/Documentos/todocell/TiendaCellPhone/dist/spa/
+/home/bry/Documentos/todocell/TiendaCellPhone/TiendaCellPhone-spa-netlify/
+/home/bry/Documentos/todocell/TiendaCellPhone/TiendaCellPhone-spa-netlify.zip   (638 KB)
+```
+
+---
+
+## 6. Verificaciones ejecutadas
+
+| # | Prueba | Resultado |
+| --- | --- | --- |
+| 1 | `./scripts/start-couchdb.sh` + `node scripts/init-couchdb.mjs` | Sin errores; backend listo, CORS 204 |
+| 2 | `GET /fpi-imagenes/_all_docs?include_docs=true` | 3 documentos, cada uno con 1 URL de imagen |
+| 3 | Preflight `OPTIONS` con `Origin` externo | 204 + headers CORS (allow-origin, credentials, headers, methods) |
+| 4 | `./scripts/deploy-temporal.sh` | Build exitoso, ZIP generado (638 KB) |
+| 5 | Crear doc con Basic Auth contra la URL pública | **401** (esperado en admin-party) |
+| 6 | Crear doc sin auth | **201**, `rev=1-45533b08…` |
+| 7 | Subir adjunto PNG | **201**, `rev=2-a81266c9…` |
+| 8 | Borrar doc de prueba | **200** |
+| 9 | Catálogo después de la prueba | vuelve a **3** documentos |
+| 10 | Preflight contra la URL pública | **204**, `allow-origin: https://externo-ejemplo.com` |
+| 11 | Playwright/Chromium sobre `dist/spa` (3 tarjetas) | 3 `<img>` con `naturalWidth=1000` y `height=255 px` (> 0) |
+| 12 | Detalle de producto | carrusel de 480 px, background-image cargado desde Unsplash, botón «Comprar» presente |
+| 13 | Búsqueda «Samsung» | 1 tarjeta (Samsung Galaxy S24 Ultra) |
+| 14 | Orden «Precio: menor a mayor» | primera tarjeta = Xiaomi ($349) |
+| 15 | Comprar desde el detalle | badge del carrito = 1, drawer abierto, total visible |
+| 16 | Borrador en `/nuevo` | banner «Se restauró un borrador guardado» y valor conservado tras recargar |
+| 17 | `dist/spa/index.html` + assets | 12 archivos, JS/CSS/fuentes presentes |
+| 18 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://stunning-zus-…trycloudflare.com` |
+| 19 | CSS compilado | `--q-primary:#d81b60` |
+| 20 | `<script setup>` en componentes | 7 de 7 archivos `.vue`, sin `<script>` alternativo |
+
+En consola del navegador aparece un 401 del primer intento con Basic Auth; el
+interceptor de Axios lo detecta, desactiva `api.defaults.auth` y reintenta sin
+credenciales, por lo que los datos se cargan correctamente. Es el comportamiento
+previsto para PouchDB-server en admin-party.
+
+---
+
+## 7. Publicación
+
+### Opción A — Netlify conectado a Git
+
+`netlify.toml` ya tiene `command = "npm run build"`, `publish = "dist/spa"` y el
+redirect `/* → /index.html` con status 200. Configurar en Netlify:
+
+```text
+VITE_COUCHDB_URL=https://stunning-zus-significantly-jump.trycloudflare.com
+VITE_COUCHDB_DB=fpi-imagenes
+VITE_COUCHDB_USER=tiendacell_rosado_admin
+VITE_COUCHDB_PASS=71JCCEE0SBD!Nqia2AVxM5dxhie*
+```
+
+Luego **Clear cache and deploy site**. Si el túnel cambia, actualizar
+`VITE_COUCHDB_URL` y volver a hacer *Clear cache and deploy*: las variables
+`VITE_*` se hornean en el bundle.
+
+### Opción B — ZIP / drag & drop
+
+Subir `TiendaCellPhone-spa-netlify.zip` (o arrastrar la carpeta
+`TiendaCellPhone-spa-netlify/`) a Netlify Drop. El bundle ya apunta a la URL
+pública vigente. Para un ZIP nuevo tras reiniciar el túnel:
+
+```bash
+VITE_COUCHDB_URL="$(cat .data/url-publica.txt)" npm run build
+./scripts/deploy-temporal.sh
+```
+
+---
+
+## 8. Advertencias y pendientes
+
+- El backend es **temporal** y de **escritura abierta** (admin-party): cualquiera
+  con la URL pública puede crear, modificar o borrar documentos.
+- Las credenciales son nuevas, específicas de este proyecto y se documentan aquí;
+  **rotarlas antes de producción** y migrar a CouchDB con autenticación real.
+- El usuario/contraseña quedan dentro del bundle (`import.meta.env.VITE_*`): no
+  usar secretos reales en un despliegue público.
+- La URL del quick tunnel caduca/cambia al reiniciar; no es un dominio estable.
+- No se hizo commit ni push a ningún repositorio.
