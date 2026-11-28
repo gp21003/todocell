@@ -208,7 +208,7 @@ Artefactos generados:
 | 20 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://technician-allowing-…trycloudflare.com` |
 | 21 | CSS compilado | `--q-primary:#d81b60` |
 | 22 | `<script setup>` en componentes | 7 de 7 archivos `.vue`, sin `<script>` alternativo |
-| 23 | Marca **TodoCell** solo en vistas | `<title>`, `og:title`, `twitter:title`, `application-name` y header del layout = `TodoCell`; BD `fpi-imagenes`, paquete, claves y ZIP se conservan originales |
+| 23 | Marca **TodoCell** solo en vistas | `<title>`, `og:title`, `og:site_name`, `twitter:title`, `application-name`, `manifest.webmanifest` y header del layout = `TodoCell`; BD `fpi-imagenes`, paquete, claves y ZIP se conservan originales |
 | 24 | Build y lint tras el cambio | `npm run build` y `npm run lint` correctos; 3 tarjetas siguen cargando sus fotos |
 | 25 | Imágenes sin recorte en cards | `q-img` con `fit="contain"` y `position="center"`: las 3 fotos enteras dentro de 340×255 px (S23 Ultra 130×255, iPhone 191×255, Redmi 255×255) |
 | 26 | Imágenes sin recorte en detalle | El carrusel usa `q-img fit="contain"` en vez de `img-src` con `background-size: cover`; S23 Ultra 229×448 px dentro de 779×448 px, segunda foto también `contain` |

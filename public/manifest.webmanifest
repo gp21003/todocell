@@ -1,0 +1,10 @@
+{
+  "name": "TodoCell",
+  "short_name": "TodoCell",
+  "description": "Compra y venta de celulares en TodoCell",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#d81b60",
+  "icons": []
+}
