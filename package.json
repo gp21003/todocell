@@ -1,9 +1,9 @@
 {
-  "name": "tiendacellphone",
+  "name": "todocell",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Tienda tipo eBay exclusiva de celulares (Vue 3 + Quasar + PouchDB-server)",
+  "description": "TodoCell: tienda tipo eBay exclusiva de celulares (Vue 3 + Quasar + PouchDB-server)",
   "scripts": {
     "dev": "quasar dev",
     "build": "quasar build",

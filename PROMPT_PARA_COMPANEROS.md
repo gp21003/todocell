@@ -1,6 +1,7 @@
-# Prompt / guía para compañeros — TiendaCellPhone
+# Prompt / guía para compañeros — TodoCell
 
-Proyecto creado en `TiendaCellPhone/` (no modificar archivos ajenos). Stack:
+Proyecto creado en `TiendaCellPhone/` (la carpeta física se conserva; la marca es
+**TodoCell**). Stack:
 Vue 3 con `<script setup>` exclusivo, Quasar + Vite, Pinia, Axios, hash router,
 Notify, SCSS con `$primary: #d81b60` (rosado), backend PouchDB-server 4.2.0
 compatible con CouchDB y túnel HTTPS público temporal de Cloudflared.
@@ -27,7 +28,7 @@ Para desarrollo el `.env` usa `VITE_COUCHDB_URL=/couchdb`.
 
 Descarga `bin/cloudflared` si falta, levanta la base, aplica CORS, inserta el
 seed si está vacía, abre/recicla el quick tunnel, compila con la URL pública y
-genera `TiendaCellPhone-spa-netlify/` + `TiendaCellPhone-spa-netlify.zip`.
+genera `TodoCell-spa-netlify/` + `TodoCell-spa-netlify.zip`.
 La URL se guarda en `.data/url-publica.txt`; **cambia al reiniciar el túnel**.
 
 Detalles de credenciales, CORS, URL vigente y verificaciones:

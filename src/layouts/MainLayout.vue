@@ -14,7 +14,7 @@
 
         <q-toolbar-title>
           <q-icon name="smartphone" class="q-mr-sm" />
-          <span class="text-weight-bold">TiendaCellPhone</span>
+          <span class="text-weight-bold">TodoCell</span>
         </q-toolbar-title>
 
         <q-input
@@ -248,7 +248,7 @@ function comprar() {
   $q.notify({
     type: 'positive',
     icon: 'shopping_cart',
-    message: '¡Compra simulada confirmada! Gracias por usar TiendaCellPhone.',
+    message: '¡Compra simulada confirmada! Gracias por usar TodoCell.',
   })
   carrito.vaciar()
 }

@@ -2,7 +2,7 @@ import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', '.data/**', 'bin/**', 'TiendaCellPhone-spa-netlify/**'] },
+  { ignores: ['dist/**', 'node_modules/**', '.data/**', 'bin/**', 'TodoCell-spa-netlify/**', 'TiendaCellPhone-spa-netlify/**'] },
   ...vue.configs['flat/recommended'],
   {
     files: ['**/*.{js,mjs,vue}'],
