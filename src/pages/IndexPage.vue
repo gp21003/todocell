@@ -61,6 +61,8 @@
             <q-img
               :src="item.imagenes?.[0] || item.imagen || placeholder"
               :ratio="4 / 3"
+              fit="contain"
+              position="center"
               class="bg-grey-2"
               :alt="item.titulo"
             >

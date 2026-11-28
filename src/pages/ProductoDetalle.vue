@@ -37,11 +37,18 @@
             v-for="(imagen, index) in slides"
             :key="`${imagen}-${index}`"
             :name="index"
-            :img-src="imagen"
           >
-            <template #error>
-              <div class="absolute-full flex flex-center text-grey-7">Sin imagen</div>
-            </template>
+            <q-img
+              :src="imagen"
+              fit="contain"
+              position="center"
+              class="full-width full-height bg-grey-2 rounded-borders"
+              :alt="`Foto ${index + 1} de ${producto.titulo}`"
+            >
+              <template #error>
+                <div class="absolute-full flex flex-center text-grey-7">Sin imagen</div>
+              </template>
+            </q-img>
           </q-carousel-slide>
         </q-carousel>
       </div>

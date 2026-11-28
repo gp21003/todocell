@@ -58,5 +58,7 @@ El rosado actual tiene contraste 4.95:1 de blanco sobre primary.
   modelo, actualizar sus URLs en `scripts/init-couchdb.mjs`; el script reemplaza
   los seeds anteriores de forma idempotente. Las fotos que sube el formulario se
   guardan como **attachments** (`PUT /<db>/<id>/<nombre>?rev=<rev>`).
-- `q-img` en las tarjetas usa `:ratio="4 / 3"` numérico (string da altura 0).
+- `q-img` en las tarjetas usa `:ratio="4 / 3"` numérico (string da altura 0) y
+  `fit="contain"` para no recortar las fotos verticales. El detalle también usa
+  `q-img fit="contain"` dentro de cada slide del carrusel.
 - No hacer commit/push salvo petición explícita.
