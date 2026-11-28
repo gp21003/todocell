@@ -5,7 +5,7 @@ import { reactive, ref, watch } from 'vue'
  * restaurarlo o descartarlo. Las fotos (File) no se serializan.
  */
 export function useBorrador(nombre, estadoInicial = {}) {
-  const clave = `todocell_borrador_${nombre}`
+  const clave = `tiendacellphone_borrador_${nombre}`
   const estado = reactive({ ...estadoInicial })
   const restaurado = ref(false)
   let temporizador = null

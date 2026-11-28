@@ -6,7 +6,5 @@ node_modules
 /bin/cloudflared
 /log.txt
 *.log
-TodoCell-spa-netlify/
-TodoCell-spa-netlify.zip
 TiendaCellPhone-spa-netlify/
 TiendaCellPhone-spa-netlify.zip

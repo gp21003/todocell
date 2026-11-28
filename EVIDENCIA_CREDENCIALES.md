@@ -1,7 +1,8 @@
 # EVIDENCIA CREDENCIALES, ENTORNO Y VERIFICACIÓN
 
-Proyecto: **TodoCell** (Vue 3 + Quasar + Vite + Pinia + Axios + PouchDB-server 4.2.0).
-Directorio (se conserva por la estructura acordada): `/home/bry/Documentos/todocell/TiendaCellPhone/`.
+Proyecto: **TiendaCellPhone** (Vue 3 + Quasar + Vite + Pinia + Axios + PouchDB-server 4.2.0).
+Directorio: `/home/bry/Documentos/todocell/TiendaCellPhone/`.
+La marca mostrada en las vistas y en la preview del enlace es **TodoCell**.
 Fecha de verificación: 27 de noviembre de 2026.
 
 No se modificó ningún archivo ajeno: el directorio `todocell/` estaba vacío al inicio.
@@ -86,7 +87,7 @@ como devDependency para la prueba visual.
 
 | Variable | Valor |
 | --- | --- |
-| `VITE_COUCHDB_USER` | `todocell_rosado_admin` |
+| `VITE_COUCHDB_USER` | `tiendacell_rosado_admin` |
 | `VITE_COUCHDB_PASS` | `71JCCEE0SBD!Nqia2AVxM5dxhie*` (28 caracteres, mayúsculas, minúsculas, dígitos y símbolos) |
 
 Están en `.env` (ignorado por Git mediante `.gitignore`) y en
@@ -165,7 +166,7 @@ Contraste blanco sobre primary = 4.95:1 (WCAG AA).
 **URL pública vigente al cierre de esta evidencia:**
 
 ```text
-https://stunning-zus-significantly-jump.trycloudflare.com
+https://technician-allowing-teenage-mortgages.trycloudflare.com
 ```
 
 Es un quick tunnel sin cuenta: **la URL cambia cada vez que se reinicia el túnel**.
@@ -175,8 +176,8 @@ Artefactos generados:
 
 ```text
 /home/bry/Documentos/todocell/TiendaCellPhone/dist/spa/
-/home/bry/Documentos/todocell/TiendaCellPhone/TodoCell-spa-netlify/
-/home/bry/Documentos/todocell/TiendaCellPhone/TodoCell-spa-netlify.zip   (638 KB)
+/home/bry/Documentos/todocell/TiendaCellPhone/TiendaCellPhone-spa-netlify/
+/home/bry/Documentos/todocell/TiendaCellPhone/TiendaCellPhone-spa-netlify.zip   (638 KB)
 ```
 
 ---
@@ -204,12 +205,11 @@ Artefactos generados:
 | 17 | Comprar desde el detalle | badge del carrito = 1, drawer abierto, total visible |
 | 18 | Borrador en `/nuevo` | banner «Se restauró un borrador guardado» y valor conservado tras recargar |
 | 19 | `dist/spa/index.html` + assets | 12 archivos, JS/CSS/fuentes presentes |
-| 20 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://stunning-zus-…trycloudflare.com` |
+| 20 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://technician-allowing-…trycloudflare.com` |
 | 21 | CSS compilado | `--q-primary:#d81b60` |
 | 22 | `<script setup>` en componentes | 7 de 7 archivos `.vue`, sin `<script>` alternativo |
-| 23 | Cambio de marca a **TodoCell** | `<title>TodoCell</title>`, header «TodoCell», número de paquete `todocell`, claves `todocell_carrito` / `todocell_borrador_*` y ZIP `TodoCell-spa-netlify.zip` |
-| 24 | Búsqueda de la marca anterior en código y bundle | 0 apariciones; solo queda la ruta física `TiendaCellPhone/` en la documentación |
-| 25 | Build y lint tras el cambio | `npm run build` y `npm run lint` correctos; 3 tarjetas siguen cargando sus fotos |
+| 23 | Marca **TodoCell** solo en vistas | `<title>`, `og:title`, `twitter:title`, `application-name` y header del layout = `TodoCell`; BD `fpi-imagenes`, paquete, claves y ZIP se conservan originales |
+| 24 | Build y lint tras el cambio | `npm run build` y `npm run lint` correctos; 3 tarjetas siguen cargando sus fotos |
 
 En consola del navegador aparece un 401 del primer intento con Basic Auth; el
 interceptor de Axios lo detecta, desactiva `api.defaults.auth` y reintenta sin
@@ -226,9 +226,9 @@ previsto para PouchDB-server en admin-party.
 redirect `/* → /index.html` con status 200. Configurar en Netlify:
 
 ```text
-VITE_COUCHDB_URL=https://stunning-zus-significantly-jump.trycloudflare.com
+VITE_COUCHDB_URL=https://technician-allowing-teenage-mortgages.trycloudflare.com
 VITE_COUCHDB_DB=fpi-imagenes
-VITE_COUCHDB_USER=todocell_rosado_admin
+VITE_COUCHDB_USER=tiendacell_rosado_admin
 VITE_COUCHDB_PASS=71JCCEE0SBD!Nqia2AVxM5dxhie*
 ```
 
@@ -238,8 +238,8 @@ Luego **Clear cache and deploy site**. Si el túnel cambia, actualizar
 
 ### Opción B — ZIP / drag & drop
 
-Subir `TodoCell-spa-netlify.zip` (o arrastrar la carpeta
-`TodoCell-spa-netlify/`) a Netlify Drop. El bundle ya apunta a la URL
+Subir `TiendaCellPhone-spa-netlify.zip` (o arrastrar la carpeta
+`TiendaCellPhone-spa-netlify/`) a Netlify Drop. El bundle ya apunta a la URL
 pública vigente. Para un ZIP nuevo tras reiniciar el túnel:
 
 ```bash

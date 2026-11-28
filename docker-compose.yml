@@ -5,7 +5,7 @@ services:
     ports:
       - '5984:5984'
     environment:
-      COUCHDB_USER: ${COUCHDB_USER:-todocell_admin}
+      COUCHDB_USER: ${COUCHDB_USER:-tiendacell_admin}
       COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-cambia-esta-clave-segura}
     volumes:
       - ./.data/couchdb:/opt/couchdb/data

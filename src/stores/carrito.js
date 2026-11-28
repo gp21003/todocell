@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-const CLAVE = 'todocell_carrito'
+const CLAVE = 'tiendacellphone_carrito'
 
 function leerGuardado() {
   try {
