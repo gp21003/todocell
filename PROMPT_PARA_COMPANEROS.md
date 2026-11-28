@@ -51,7 +51,10 @@ El rosado actual tiene contraste 4.95:1 de blanco sobre primary.
 
 - PouchDB corre en admin-party: Basic Auth → 401; sin auth → funciona. El
   interceptor de `src/services/celularesService.js` ya lo gestiona.
-- Las fotos del seed son URLs de Unsplash; las fotos que sube el formulario se
+- Las fotos del seed son de Wikimedia Commons y muestran el modelo exacto
+  anunciado (iPhone 15 Pro, Galaxy S23 Ultra, Redmi Note 14 Pro+). Al cambiar un
+  modelo, actualizar sus URLs en `scripts/init-couchdb.mjs`; el script reemplaza
+  los seeds anteriores de forma idempotente. Las fotos que sube el formulario se
   guardan como **attachments** (`PUT /<db>/<id>/<nombre>?rev=<rev>`).
 - `q-img` en las tarjetas usa `:ratio="4 / 3"` numérico (string da altura 0).
 - No hacer commit/push salvo petición explícita.

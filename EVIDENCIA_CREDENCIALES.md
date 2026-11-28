@@ -123,15 +123,22 @@ node scripts/init-couchdb.mjs
 - Preflight local: `OPTIONS` con `Origin: https://ejemplo-externo.com` → **204**,
   `access-control-allow-origin: https://ejemplo-externo.com`.
 
-Seed: 3 documentos `type: 'celular'`, insertados con `_bulk_docs`, con fotos de
-internet verificadas (`curl -o /dev/null -w '%{http_code}'` → 200 para las 5
-candidatas; se usaron las tres primeras, distintas al proyecto de ejemplo):
+Seed: 3 documentos `type: 'celular'`, insertados con `_bulk_docs`, con IDs
+deterministas (`seed-iphone-15-pro`, `seed-galaxy-s23-ultra`,
+`seed-redmi-note-14-pro-plus`). Las fotos son de Wikimedia Commons y
+**corresponden al modelo exacto anunciado** (verificado con HTTP 200 y
+`content-type` de imagen). El script reemplaza solo los seeds anteriores cuando
+sus fotos no coinciden; es idempotente y no toca anuncios creados por usuarios.
 
-| Anuncio | URL de foto |
+| Anuncio / modelo | Fotos del modelo exacto |
 | --- | --- |
-| iPhone 15 Pro 256GB | `https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=1000&q=80` |
-| Samsung Galaxy S24 Ultra | `https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000&q=80` |
-| Xiaomi Redmi Note 13 Pro | `https://images.unsplash.com/photo-1580910051074-3eb694886505?w=1000&q=80` |
+| iPhone 15 Pro 256GB Titanio Natural | `https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Back_view_of_iPhone_15_Pro_Natural_titanium.jpg/1280px-Back_view_of_iPhone_15_Pro_Natural_titanium.jpg`<br>`https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/IPhone_15_pro_model.jpg/1280px-IPhone_15_pro_model.jpg` |
+| Samsung Galaxy S23 Ultra 512GB Lavanda | `https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00318_RAW-Export_cens.png/1280px-Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00318_RAW-Export_cens.png`<br>`https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00324_RAW-Export_cens.png/1280px-Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00324_RAW-Export_cens.png` |
+| Xiaomi Redmi Note 14 Pro+ 5G 256GB | `https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Redmi_Note_14_ProPlus.jpg/1280px-Redmi_Note_14_ProPlus.jpg`<br>`https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Redmi_Note_14_Pro_Plus_Xiaomi_Store.jpg/1280px-Redmi_Note_14_Pro_Plus_Xiaomi_Store.jpg` |
+
+Cambio solicitado después de la entrega inicial: se sustituyeron las fotos
+genéricas de Unsplash por fotos de los modelos concretos. El bundle no necesita
+recompilarse porque los anuncios se leen del backend en tiempo de ejecución.
 
 Tema: **rosado** `#d81b60` (`$primary`), `$secondary: #a31549`, `$accent: #f48fb1`.
 Contraste blanco sobre primary = 4.95:1 (WCAG AA).
@@ -179,7 +186,7 @@ Artefactos generados:
 | # | Prueba | Resultado |
 | --- | --- | --- |
 | 1 | `./scripts/start-couchdb.sh` + `node scripts/init-couchdb.mjs` | Sin errores; backend listo, CORS 204 |
-| 2 | `GET /fpi-imagenes/_all_docs?include_docs=true` | 3 documentos, cada uno con 1 URL de imagen |
+| 2 | `GET /fpi-imagenes/_all_docs?include_docs=true` | 3 documentos, cada uno con 2 fotos de su modelo exacto |
 | 3 | Preflight `OPTIONS` con `Origin` externo | 204 + headers CORS (allow-origin, credentials, headers, methods) |
 | 4 | `./scripts/deploy-temporal.sh` | Build exitoso, ZIP generado (638 KB) |
 | 5 | Crear doc con Basic Auth contra la URL pública | **401** (esperado en admin-party) |
@@ -188,16 +195,18 @@ Artefactos generados:
 | 8 | Borrar doc de prueba | **200** |
 | 9 | Catálogo después de la prueba | vuelve a **3** documentos |
 | 10 | Preflight contra la URL pública | **204**, `allow-origin: https://externo-ejemplo.com` |
-| 11 | Playwright/Chromium sobre `dist/spa` (3 tarjetas) | 3 `<img>` con `naturalWidth=1000` y `height=255 px` (> 0) |
-| 12 | Detalle de producto | carrusel de 480 px, background-image cargado desde Unsplash, botón «Comprar» presente |
-| 13 | Búsqueda «Samsung» | 1 tarjeta (Samsung Galaxy S24 Ultra) |
-| 14 | Orden «Precio: menor a mayor» | primera tarjeta = Xiaomi ($349) |
-| 15 | Comprar desde el detalle | badge del carrito = 1, drawer abierto, total visible |
-| 16 | Borrador en `/nuevo` | banner «Se restauró un borrador guardado» y valor conservado tras recargar |
-| 17 | `dist/spa/index.html` + assets | 12 archivos, JS/CSS/fuentes presentes |
-| 18 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://stunning-zus-…trycloudflare.com` |
-| 19 | CSS compilado | `--q-primary:#d81b60` |
-| 20 | `<script setup>` en componentes | 7 de 7 archivos `.vue`, sin `<script>` alternativo |
+| 11 | Playwright/Chromium sobre `dist/spa` (3 tarjetas) | 3 `<img>` con `naturalWidth=1280` y `height=255 px` (> 0) |
+| 12 | Coherencia modelo ↔ foto | iPhone 15 Pro, Galaxy S23 Ultra y Redmi Note 14 Pro+ muestran URLs de esos modelos exactos |
+| 13 | Detalle del Galaxy S23 Ultra | carrusel de 480 px, 2 puntos de navegación, segunda foto del S23 Ultra al avanzar, botón «Comprar» presente |
+| 14 | Reejecución de `node scripts/init-couchdb.mjs` | «Seed ya actualizado»: no duplica ni reemplaza datos correctos |
+| 15 | Búsqueda «Samsung» | 1 tarjeta (Samsung Galaxy S23 Ultra 512GB Lavanda) |
+| 16 | Orden «Precio: menor a mayor» | primera tarjeta = Xiaomi Redmi Note 14 Pro+ ($379) |
+| 17 | Comprar desde el detalle | badge del carrito = 1, drawer abierto, total visible |
+| 18 | Borrador en `/nuevo` | banner «Se restauró un borrador guardado» y valor conservado tras recargar |
+| 19 | `dist/spa/index.html` + assets | 12 archivos, JS/CSS/fuentes presentes |
+| 20 | Bundle contiene la URL pública | 1 archivo JS con la cadena `https://stunning-zus-…trycloudflare.com` |
+| 21 | CSS compilado | `--q-primary:#d81b60` |
+| 22 | `<script setup>` en componentes | 7 de 7 archivos `.vue`, sin `<script>` alternativo |
 
 En consola del navegador aparece un 401 del primer intento con Basic Auth; el
 interceptor de Axios lo detecta, desactiva `api.defaults.auth` y reintenta sin

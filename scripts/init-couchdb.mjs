@@ -55,10 +55,31 @@ async function peticion(method, ruta, { body, headers = {}, usarAuth = true } = 
   return respuesta
 }
 
-const FOTOS = [
-  'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=1000&q=80',
-  'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000&q=80',
-  'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=1000&q=80',
+// Fotos de Wikimedia Commons del modelo exacto anunciado (verificadas HTTP 200).
+const FOTOS = {
+  iphone15pro: [
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Back_view_of_iPhone_15_Pro_Natural_titanium.jpg/1280px-Back_view_of_iPhone_15_Pro_Natural_titanium.jpg',
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/IPhone_15_pro_model.jpg/1280px-IPhone_15_pro_model.jpg',
+  ],
+  s23ultra: [
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00318_RAW-Export_cens.png/1280px-Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00318_RAW-Export_cens.png',
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00324_RAW-Export_cens.png/1280px-Samsung_Galaxy_S23_Ultra%2C_512_GB%2C_Lavender_20230416_HOF00324_RAW-Export_cens.png',
+  ],
+  note14proplus: [
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Redmi_Note_14_ProPlus.jpg/1280px-Redmi_Note_14_ProPlus.jpg',
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Redmi_Note_14_Pro_Plus_Xiaomi_Store.jpg/1280px-Redmi_Note_14_Pro_Plus_Xiaomi_Store.jpg',
+  ],
+}
+
+const FOTOS_POR_ID = {
+  'seed-iphone-15-pro': FOTOS.iphone15pro,
+  'seed-galaxy-s23-ultra': FOTOS.s23ultra,
+  'seed-redmi-note-14-pro-plus': FOTOS.note14proplus,
+}
+const URLS_LEGACY = [
+  'photo-1578303512597-81e6cc155b3e',
+  'photo-1511707171634-5f897ff02aa9',
+  'photo-1580910051074-3eb694886505',
 ]
 
 async function configurarCors() {
@@ -134,17 +155,41 @@ async function crearBases() {
 }
 
 async function sembrarAnuncios() {
-  const respuesta = await peticion('GET', `/${DB}/_all_docs?limit=1`)
+  const respuesta = await peticion('GET', `/${DB}/_all_docs?include_docs=true`)
   const datos = await respuesta.json()
-  const total = datos.total_rows ?? (datos.rows || []).length ?? 0
-  if (total > 0) {
-    console.log(`La base ${DB} ya tiene ${total} documento(s); no se reemplaza el seed.`)
-    return
+  const existentes = (datos.rows || [])
+    .map((fila) => fila.doc)
+    .filter((doc) => doc && !String(doc._id).startsWith('_design/'))
+
+  // Reemplazamos solo nuestros seeds anteriores; nunca tocamos anuncios creados
+  // por usuarios ni sus attachments.
+  const obsoletos = existentes.filter((doc) => {
+    const esperadas = FOTOS_POR_ID[doc._id]
+    const fotosDifieren =
+      !!esperadas && JSON.stringify(doc.imagenes || []) !== JSON.stringify(esperadas)
+    const usaFotosViejas = (doc.imagenes || []).some((url) =>
+      URLS_LEGACY.some((vieja) => String(url).includes(vieja))
+    )
+    return fotosDifieren || usaFotosViejas
+  })
+  if (obsoletos.length) {
+    const borrado = await peticion('POST', `/${DB}/_bulk_docs`, {
+      body: {
+        docs: obsoletos.map((doc) => ({
+          _id: doc._id,
+          _rev: doc._rev,
+          _deleted: true,
+        })),
+      },
+    })
+    if (!borrado.ok) throw new Error('No se pudieron reemplazar los anuncios seed anteriores')
+    console.log(`Seed anterior reemplazado: ${obsoletos.length} documento(s).`)
   }
 
   const ahora = Date.now()
   const docs = [
     {
+      _id: 'seed-iphone-15-pro',
       type: 'celular',
       titulo: 'iPhone 15 Pro 256GB Titanio Natural',
       marca: 'Apple',
@@ -154,47 +199,58 @@ async function sembrarAnuncios() {
       precio: 1199,
       estado: 'Como nuevo',
       descripcion:
-        'iPhone 15 Pro de 256 GB en excelente estado. Batería al 96%, sin rayones y con caja original. Incluye cable y dos fundas.',
+        'iPhone 15 Pro de 256 GB en titanio natural. Batería al 96%, sin rayones y con caja original. Incluye cable y dos fundas.',
       vendedor: 'María Rodríguez',
       telefono: '+54 9 11 5555-0101',
       fecha: new Date(ahora).toISOString(),
-      imagenes: [FOTOS[0]],
+      imagenes: FOTOS.iphone15pro,
     },
     {
+      _id: 'seed-galaxy-s23-ultra',
       type: 'celular',
-      titulo: 'Samsung Galaxy S24 Ultra 512GB',
+      titulo: 'Samsung Galaxy S23 Ultra 512GB Lavanda',
       marca: 'Samsung',
-      modelo: 'Galaxy S24 Ultra',
+      modelo: 'Galaxy S23 Ultra',
       sistema: 'Android',
       pantalla: '6.8',
-      precio: 1299,
-      estado: 'Nuevo',
+      precio: 949,
+      estado: 'Como nuevo',
       descripcion:
-        'Galaxy S24 Ultra 512 GB, color titanio gris. Sellado, con garantía oficial y factura. Envío a todo el país.',
+        'Galaxy S23 Ultra de 512 GB en color lavanda. Incluye S-Pen, caja original y cargador. Sin marcas de uso, garantía al día.',
       vendedor: 'Carlos Méndez',
       telefono: '+54 9 11 5555-0202',
       fecha: new Date(ahora - 86400000).toISOString(),
-      imagenes: [FOTOS[1]],
+      imagenes: FOTOS.s23ultra,
     },
     {
+      _id: 'seed-redmi-note-14-pro-plus',
       type: 'celular',
-      titulo: 'Xiaomi Redmi Note 13 Pro 256GB',
+      titulo: 'Xiaomi Redmi Note 14 Pro+ 5G 256GB',
       marca: 'Xiaomi',
-      modelo: 'Redmi Note 13 Pro',
+      modelo: 'Redmi Note 14 Pro Plus',
       sistema: 'Android',
       pantalla: '6.67',
-      precio: 349,
-      estado: 'Usado',
+      precio: 379,
+      estado: 'Nuevo',
       descripcion:
-        'Redmi Note 13 Pro con 256 GB y 8 GB de RAM. Funcionando perfectamente, con marcas mínimas de uso. Se entrega con cargador.',
+        'Redmi Note 14 Pro+ 5G con 256 GB y 12 GB de RAM. Sellado, con garantía oficial y cargador incluido. Envío a todo el país.',
       vendedor: 'Lucía Fernández',
       telefono: '+54 9 11 5555-0303',
       fecha: new Date(ahora - 172800000).toISOString(),
-      imagenes: [FOTOS[2]],
+      imagenes: FOTOS.note14proplus,
     },
   ]
 
-  const bulk = await peticion('POST', `/${DB}/_bulk_docs`, { body: { docs } })
+  const idsActuales = new Set(
+    existentes.filter((doc) => !obsoletos.includes(doc)).map((doc) => doc._id)
+  )
+  const aInsertar = docs.filter((doc) => !idsActuales.has(doc._id))
+  if (!aInsertar.length) {
+    console.log('Seed ya actualizado: las fotos coinciden con los modelos anunciados.')
+    return
+  }
+
+  const bulk = await peticion('POST', `/${DB}/_bulk_docs`, { body: { docs: aInsertar } })
   const texto = await bulk.text()
   let resultado = []
   try {
@@ -206,7 +262,7 @@ async function sembrarAnuncios() {
   if (!bulk.ok || fallos.length) {
     throw new Error(`Falló el seed: ${JSON.stringify(fallos.length ? fallos : texto)}`)
   }
-  console.log(`Seed insertado: ${docs.length} anuncios con foto.`)
+  console.log(`Seed insertado: ${aInsertar.length} anuncios con 2 fotos del modelo exacto.`)
 }
 
 async function verificar() {
