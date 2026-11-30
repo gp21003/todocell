@@ -227,13 +227,17 @@
 <script setup>
 import { ref } from 'vue'
 import { useQuasar } from 'quasar'
+import { useRouter } from 'vue-router'
 import { useFiltrosStore } from 'stores/filtros'
 import { useCarritoStore } from 'stores/carrito'
+import { useVentasStore } from 'stores/ventas'
 import { PLACEHOLDER } from 'services/celularesService'
 
 const $q = useQuasar()
+const router = useRouter()
 const filtros = useFiltrosStore()
 const carrito = useCarritoStore()
+const ventas = useVentasStore()
 
 const leftDrawer = ref(false)
 const cartDrawer = ref(false)
@@ -245,12 +249,27 @@ const sistemas = ['iOS', 'Android', 'Windows Phone']
 const pantallas = ['6.8', '6.7', '6.5', '6.3', '6.1', '5.8', '5.5']
 
 function comprar() {
+  if (!carrito.items.length) return
+
+  // No hay pasarela de pago: la compra se registra como simulada para las
+  // estadísticas de la demostración.
+  const venta = ventas.registrarVenta(carrito.items)
+  carrito.vaciar()
+
   $q.notify({
     type: 'positive',
     icon: 'shopping_cart',
-    message: '¡Compra simulada confirmada! Gracias por usar TodoCell.',
+    message: venta
+      ? `Compra simulada confirmada: ${venta.unidades} unidad(es) por $${venta.total}.`
+      : '¡Compra simulada confirmada! Gracias por usar TodoCell.',
+    actions: [
+      {
+        label: 'Ver estadísticas',
+        color: 'white',
+        handler: () => router.push('/estadisticas'),
+      },
+    ],
   })
-  carrito.vaciar()
 }
 </script>
 
