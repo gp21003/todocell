@@ -212,6 +212,7 @@ Artefactos generados:
 | 24 | Build y lint tras el cambio | `npm run build` y `npm run lint` correctos; 3 tarjetas siguen cargando sus fotos |
 | 25 | Imágenes sin recorte en cards | `q-img` con `fit="contain"` y `position="center"`: las 3 fotos enteras dentro de 340×255 px (S23 Ultra 130×255, iPhone 191×255, Redmi 255×255) |
 | 26 | Imágenes sin recorte en detalle | El carrusel usa `q-img fit="contain"` en vez de `img-src` con `background-size: cover`; S23 Ultra 229×448 px dentro de 779×448 px, segunda foto también `contain` |
+| 27 | Verificación del sitio publicado `https://todocell.netlify.app/#/` | HTML servido por Netlify y playground Chromium: `title`, `og:title`, `og:site_name`, `twitter:title` y header = `TodoCell`; 0 apariciones de `TiendaCellPhone` en pantalla. La preview vieja se debe a caché del cliente que compartió el enlace. |
 
 En consola del navegador aparece un 401 del primer intento con Basic Auth; el
 interceptor de Axios lo detecta, desactiva `api.defaults.auth` y reintenta sin
