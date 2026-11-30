@@ -139,10 +139,16 @@
               multiple
               accept="image/*"
               counter
+              :max-file-size="30 * 1024 * 1024"
               @update:model-value="actualizarPreviews"
+              @rejected="fotosRechazadas"
             >
               <template #prepend><q-icon name="attach_file" /></template>
             </q-file>
+            <div class="text-caption text-grey-7 q-mt-xs">
+              JPG, PNG o WebP (máx. 30 MB por foto). Las fotos se optimizan
+              automáticamente antes de subirse.
+            </div>
 
             <div v-if="previews.length" class="row q-col-gutter-sm q-mt-md">
               <div v-for="(preview, index) in previews" :key="preview.url" class="col-6 col-sm-3 col-md-2">
@@ -231,6 +237,19 @@ function quitarFoto(index) {
   actualizarPreviews()
 }
 
+function fotosRechazadas(entradas = []) {
+  const nombres = (entradas || [])
+    .map((entrada) => entrada?.file?.name)
+    .filter(Boolean)
+  $q.notify({
+    type: 'negative',
+    icon: 'image_not_supported',
+    message: nombres.length
+      ? `No se pudieron agregar: ${nombres.join(', ')} (máx. 30 MB por foto).`
+      : 'Alguna foto no se pudo agregar. Revisá el formato y el tamaño.',
+  })
+}
+
 function limpiarFormulario() {
   limpiar()
   fotos.value = []
@@ -269,7 +288,20 @@ async function publicar() {
       },
       fotos.value || []
     )
-    $q.notify({ type: 'positive', message: 'Anuncio publicado correctamente' })
+    if (anuncio.advertenciaFotos) {
+      $q.notify({
+        type: 'warning',
+        icon: 'photo_library',
+        message: anuncio.advertenciaFotos,
+        timeout: 7000,
+      })
+    } else {
+      $q.notify({
+        type: 'positive',
+        icon: 'check_circle',
+        message: 'Anuncio publicado correctamente',
+      })
+    }
     limpiar()
     fotos.value = []
     previews.value = []
