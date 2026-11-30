@@ -260,8 +260,8 @@ function comprar() {
     type: 'positive',
     icon: 'shopping_cart',
     message: venta
-      ? `Compra simulada confirmada: ${venta.unidades} unidad(es) por $${venta.total}.`
-      : '¡Compra simulada confirmada! Gracias por usar TodoCell.',
+      ? `Compra confirmada: ${venta.unidades} unidad(es) por $${venta.total}.`
+      : '¡Compra confirmada! Gracias por usar TodoCell.',
     actions: [
       {
         label: 'Ver estadísticas',

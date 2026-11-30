@@ -4,7 +4,7 @@
       <div class="col-12 col-md">
         <div class="text-h4 text-weight-bold text-primary">Estadísticas</div>
         <div class="text-caption text-grey-7">
-          Resumen de los anuncios publicados y de las compras simuladas de TodoCell.
+          Resumen de los anuncios publicados y de las compras de TodoCell.
         </div>
       </div>
       <div class="col-12 col-md-auto">
@@ -19,21 +19,9 @@
       </div>
     </div>
 
-    <q-banner class="bg-amber-1 text-brown-9 rounded-borders q-mb-md" role="note">
-      <template #avatar>
-        <q-icon name="science" color="warning" size="28px" />
-      </template>
-      <div class="text-weight-bold">Las compras son simuladas</div>
-      <div class="text-body2">
-        Esta tienda es una demostración académica: no se procesan pagos ni se envían pedidos.
-        Las métricas de ventas reflejan únicamente las compras simuladas confirmadas desde el
-        carrito en este navegador.
-      </div>
-    </q-banner>
-
     <q-banner v-if="error" class="bg-negative text-white rounded-borders q-mb-md">
       <template #avatar><q-icon name="wifi_off" /></template>
-      No se pudieron cargar los anuncios. Las métricas de compras simuladas siguen disponibles.
+      No se pudieron cargar los anuncios. Las métricas de compras siguen disponibles.
       <template #action>
         <q-btn flat color="white" label="Reintentar" @click="cargar" />
       </template>
@@ -58,12 +46,6 @@
             <q-card-section>
               <div class="row items-center justify-between no-wrap">
                 <q-icon :name="kpi.icon" color="primary" size="26px" />
-                <q-badge
-                  v-if="kpi.simulado"
-                  color="warning"
-                  text-color="dark"
-                  label="SIMULADO"
-                />
               </div>
               <div class="text-h6 text-weight-bold q-mt-sm">{{ kpi.value }}</div>
               <div class="text-caption text-grey-7">{{ kpi.label }}</div>
@@ -155,15 +137,14 @@
             <q-card-section>
               <div class="row items-center justify-between no-wrap">
                 <div>
-                  <div class="text-subtitle1 text-weight-bold">Compras simuladas · últimos 7 días</div>
+                  <div class="text-subtitle1 text-weight-bold">Compras · últimos 7 días</div>
                   <div class="text-caption text-grey-7">Unidades confirmadas por día</div>
                 </div>
-                <q-chip dense color="warning" text-color="dark" label="Simulado" />
               </div>
 
               <div v-if="!ventas.totalVentas" class="empty-chart">
                 <q-icon name="shopping_cart_off" size="38px" color="grey-5" />
-                <div class="text-grey-7 q-mt-sm">Todavía no hay compras simuladas.</div>
+                <div class="text-grey-7 q-mt-sm">Todavía no hay compras.</div>
                 <div class="text-caption text-grey-6">
                   Agregá celulares al carrito y presioná “Comprar” para ver estas métricas.
                 </div>
@@ -198,7 +179,7 @@
                   </div>
                 </div>
                 <div v-if="!hayVentasSemana" class="text-caption text-grey-6 q-mt-sm">
-                  Sin compras simuladas en los últimos 7 días. El historial total tiene
+                  Sin compras en los últimos 7 días. El historial total tiene
                   {{ ventas.totalVentas }} compra(s).
                 </div>
               </template>
@@ -257,14 +238,13 @@
               <div class="row items-center justify-between no-wrap">
                 <div>
                   <div class="text-subtitle1 text-weight-bold">Marcas más vendidas</div>
-                  <div class="text-caption text-grey-7">Unidades e ingresos simulados</div>
+                  <div class="text-caption text-grey-7">Unidades e ingresos</div>
                 </div>
-                <q-chip dense color="warning" text-color="dark" label="Simulado" />
               </div>
 
               <div v-if="!marcasVendidas.length" class="empty-chart">
                 <q-icon name="insights" size="38px" color="grey-5" />
-                <div class="text-grey-7 q-mt-sm">Sin ventas simuladas registradas.</div>
+                <div class="text-grey-7 q-mt-sm">Sin ventas registradas.</div>
               </div>
 
               <template v-else>
@@ -300,7 +280,7 @@
             <q-card-section>
               <div class="row items-center justify-between no-wrap q-mb-sm">
                 <div>
-                  <div class="text-subtitle1 text-weight-bold">Últimas compras simuladas</div>
+                  <div class="text-subtitle1 text-weight-bold">Últimas compras</div>
                   <div class="text-caption text-grey-7">
                     Guardadas en este navegador · {{ ventas.totalVentas }} en total
                   </div>
@@ -329,8 +309,7 @@
                   <q-item-section>
                     <q-item-label lines="2">{{ resumenVenta(venta) }}</q-item-label>
                     <q-item-label caption>
-                      {{ formatearFecha(venta.fecha) }} · {{ venta.unidades }} unidad(es) ·
-                      compra simulada
+                      {{ formatearFecha(venta.fecha) }} · {{ venta.unidades }} unidad(es)
                     </q-item-label>
                   </q-item-section>
                   <q-item-section side class="text-primary text-weight-bold">
@@ -346,10 +325,10 @@
 
     <q-dialog v-model="confirmarBorrado">
       <q-card style="max-width: 420px">
-        <q-card-section class="text-h6">Borrar historial simulado</q-card-section>
+        <q-card-section class="text-h6">Borrar historial</q-card-section>
         <q-card-section class="text-grey-8">
-          Se eliminarán las {{ ventas.totalVentas }} compras simuladas guardadas en este
-          navegador. Los anuncios publicados no se modifican.
+          Se eliminarán las {{ ventas.totalVentas }} compras guardadas en este navegador.
+          Los anuncios publicados no se modifican.
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Cancelar" v-close-popup />
@@ -478,28 +457,25 @@ const kpis = computed(() => [
   {
     id: 'compras',
     icon: 'receipt_long',
-    label: 'Compras simuladas',
+    label: 'Compras',
     value: String(ventas.totalVentas),
     detalle: 'Historial de este navegador',
-    simulado: true,
   },
   {
     id: 'unidades',
     icon: 'shopping_bag',
     label: 'Unidades vendidas',
     value: String(ventas.unidadesVendidas),
-    detalle: 'En compras simuladas',
-    simulado: true,
+    detalle: 'En compras confirmadas',
   },
   {
     id: 'ingresos',
     icon: 'payments',
-    label: 'Ingresos simulados',
+    label: 'Ingresos',
     value: formatearMoneda(ventas.ingresosTotales),
     detalle: ventas.totalVentas
       ? `Ticket promedio ${formatearMoneda(ventas.ticketPromedio)}`
       : 'Sin compras registradas',
-    simulado: true,
   },
 ])
 
@@ -617,7 +593,7 @@ const ventasRecientes = computed(() => ventas.ventas.slice(0, 8))
 
 function resumenVenta(venta) {
   const items = venta.items || []
-  if (!items.length) return 'Compra simulada'
+  if (!items.length) return 'Compra'
   const nombres = items.map((item) =>
     item.cantidad > 1 ? `${item.cantidad}× ${item.titulo}` : item.titulo
   )
@@ -646,7 +622,7 @@ function borrarHistorial() {
   $q.notify({
     type: 'info',
     icon: 'delete_sweep',
-    message: `Historial borrado: ${total} compra(s) simulada(s).`,
+    message: `Historial borrado: ${total} compra(s).`,
   })
 }
 
